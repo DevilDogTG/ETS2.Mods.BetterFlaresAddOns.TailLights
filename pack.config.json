@@ -1,0 +1,1 @@
+{ "packageName": "drivedog_bf_taillights", "game": "ets2", "prePack": ["python tools/generate_taillights.py", "python tools/generate_cover.py"] }

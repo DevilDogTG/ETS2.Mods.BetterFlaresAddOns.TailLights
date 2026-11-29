@@ -1,0 +1,33 @@
+[orange]DriveDogs: Better Flares Tail Lights
+
+[normal]An add-on for Better Flares v4.9 - Base. Tail lights of the cars, trucks and trailers ahead stay
+visible at night, not only when they brake, while keeping the Better Flares look.
+--------------------
+[orange]What changes
+[normal]- Better Flares draws the red tail-light glare small and stops growing it at 60 m, while the brake
+  light keeps growing to 80 m and ends up about twice as large. At motorway distances a car or trailer
+  ahead shows nothing until it brakes.
+- This mod keeps Better Flares' tail-light glare as it is up to about 60 m and lets it keep growing to
+  100 m, so the tail lights stay readable far ahead. Braking still stands out: the brake glare stays
+  larger and brighter.
+- Applies to every vehicle with standard tail lights: AI cars, trucks, buses and trailers (also from
+  traffic and trailer packs), and any truck or trailer using the standard tail lights.
+
+What does NOT change:
+- The light the tail lamps cast on the road and bodywork, brake lights, blinkers and markers.
+- Headlights (see DriveDogs: Better Flares More Visibility), environment lights (see DriveDogs: Better
+  Flares City Lights).
+--------------------
+[orange]Requirements / load order
+[normal]Top = highest priority in Mod Manager:
+1. DriveDogs: Better Flares Tail Lights   <- this mod
+2. DriveDogs: Better Flares City Lights / More Visibility (optional, any order)
+3. Better Flares - Traffic Addon (optional)
+4. Better Flares - Headlights.2 / Headlights.1 / City Lights Addon (optional)
+5. Better Flares - Base v4.9.1
+
+Only for Euro Truck Simulator 2 1.62 with Better Flares v4.9.1. Better Flares Base is required.
+--------------------
+[orange]Changelog
+[normal]1.0.0 - First release. Tail-light glare keeps growing to 100 m (Better Flares: 60 m), about
+1.6 times Better Flares' size from 100 m on.
