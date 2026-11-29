@@ -1,0 +1,69 @@
+SiiNunit
+{
+flare_vehicle: flare.vehicle.bf_r2
+{
+	dir_type: wide
+	light_type: parking
+
+@include "bf2_rear2.sui"
+	
+	model: "/model/flare/bf_r2.pmd"
+	default_scale: 0.55
+	scale_factor: 8.0
+	scaling_start_distance: 0
+	scaling_end_distance: 100
+
+@include "vehicle_bulb_type_incandescent.sui"
+}
+
+flare_vehicle: flare.vehicle.bf_r2_noflr
+{
+	light_type: parking
+
+@include "bf2_rear2.sui"
+
+@include "vehicle_bulb_type_incandescent.sui"
+}
+
+flare_vehicle: flare.vehicle.bf_r2_nofl
+{
+	dir_type: wide
+	light_type: parking
+
+@include "bf2_rear2.sui"
+
+@include "vehicle_bulb_type_incandescent.sui"
+}
+
+flare_vehicle: flare.vehicle.bf_r2_nolgh
+{
+	dir_type: wide
+	light_type: parking
+
+	range: 0.0  # disable light source
+
+	model: "/model/flare/bf_r2.pmd"
+	default_scale: 0.55
+	scale_factor: 8.0
+	scaling_start_distance: 0
+	scaling_end_distance: 100
+
+@include "vehicle_bulb_type_incandescent.sui"
+}
+
+flare_vehicle: flare.vehicle.bf_r2low
+{
+	dir_type: wide
+	light_type: parking
+
+@include "bf2_rear2.sui"
+
+	model: "/model/flare/bf_r2.pmd"
+	default_scale: 0.5
+	scale_factor: 8.0
+	scaling_start_distance: 0
+	scaling_end_distance: 100
+
+@include "vehicle_bulb_type_incandescent.sui"
+}
+}
