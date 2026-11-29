@@ -1,6 +1,6 @@
 # ADR-0001: Tail lights as generated copies of Better Flares Base's tail-light units
 
-- Status: accepted
+- Status: accepted (amended 2026-11-29 after test round T1: the cause is the sprite's position, not its size)
 - Date: 2026-11-29
 
 ## Context
@@ -20,15 +20,26 @@ Options considered:
    replace and every trailer would keep the dim look.
 3. Its own add-on that ships the Better Flares files defining the tail units. **Chosen** (maintainer, 2026-11-29).
 
+**Amendment (2026-11-29, after T1).** Growing the sprite (T1) changed nothing: close behind, cars showed the lit
+tail lens but no tail glare at all, so the sprite is not drawn rather than drawn small. Better Flares gives every
+brake unit `visual_offset: 0.2` (the sprite is drawn 0.2 m out from the lamp; base game brake 0.7) and no tail unit
+any. A ray test on the AI Traffic 1.7.3 build (2,985 models, from each lamp locator to a chase camera) finds the
+model's own lamp lens within 0.1 m in front of 45% of the tail locators (1,360 of 3,009, 621 models); brake locators
+sit the same way but their offset clears the lens. Both sprites are equally bright (same material and atlas). Numbers:
+[`docs/tuning.md`](../tuning.md).
+
 ## Decision
 - Ship whole copies (ETS2 replaces whole files) of Better Flares Base's `unit/hookup/vehicle/flare/`
   `vehicle_rearl.sii`, `vehicle_rearl_low.sii`, `vehicle_rearl_nolgh.sii` and `bf2_rearl.sii`, **generated** by
   `tools/generate_taillights.py` from the extracted Better Flares Base, never hand-edited.
-- Only the sprite scaling value tokens (`default_scale`, `scale_factor`, `scaling_end_distance`) of units that draw a
-  sprite change; tokens equal to Better Flares' stay byte-identical; units without a sprite are copied unchanged.
+- Every unit that draws a sprite gains `visual_offset: 0.2` (Better Flares' brake value), written after
+  `scaling_end_distance` as Better Flares writes it on its brake units. The sprite scaling value tokens
+  (`default_scale`, `scale_factor`, `scaling_end_distance`) stay levers, Better Flares' values by default; tokens
+  equal to Better Flares' stay byte-identical; units without a sprite are copied unchanged.
   The light block is never touched: the tail light keeps lighting the road and bodywork as Better Flares does.
 - Guards: each tail unit with a sprite must be `light_type: parking`, use `bf_r1` or `bf_r2`, and carry each scaling
-  key exactly once; the unit list of every output equals Better Flares'; `--neutral` must reproduce Better Flares
+  key exactly once and no `visual_offset` of its own (if Better Flares adds one, this add-on may no longer be
+  needed); the unit list of every output equals Better Flares'; `--neutral` must reproduce Better Flares
   byte-for-byte. A failed guard means Better Flares changed its design: look again before regenerating.
 - The size curve is assumed linear between `scaling_start_distance` and `scaling_end_distance`, constant outside
   (`default_scale x (1 + (scale_factor - 1) x t)`); the report the generator prints uses it.
@@ -36,7 +47,7 @@ Options considered:
 
 ## Consequences
 - Every vehicle using the standard tail units changes: AI and trailers, and any player truck or trailer with
-  standard tail lights. Mod lamps with their own units (TruckParts' `vehicle_bct_parking`, ...) do not.
+  standard tail lights. Its tail glare sits 0.2 m out from the lamp, as its brake glare does. Mod lamps with their own units (TruckParts' `vehicle_bct_parking`, ...) do not.
 - A Better Flares update needs a regenerate (and the guards tell when its design moved).
 - Files derived from Better Flares' own are shipped: no public upload before Avelium agrees (as CityLights).
 - When Better Flares and the DriveDogs add-ons merge into one pack, these four files can go in as they are, above

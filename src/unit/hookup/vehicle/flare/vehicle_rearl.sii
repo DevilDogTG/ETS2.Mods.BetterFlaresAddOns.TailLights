@@ -9,9 +9,10 @@ flare_vehicle: flare.vehicle.rearl
 
 	model: "/model/flare/bf_r1.pmd"
 	default_scale: 0.55
-	scale_factor: 8.0
+	scale_factor: 5.0
 	scaling_start_distance: 0
-	scaling_end_distance: 100
+	scaling_end_distance: 60
+	visual_offset: 0.2
 
 @include "vehicle_bulb_type_incandescent.sui"
 }

@@ -2,13 +2,14 @@
 """
 Generates the add-on's tail-light flare units from Better Flares Base (ADR-0001).
 
-Better Flares Base restyles the vehicle tail lights (`light_type: parking`, red) with a small sprite that stops
-growing at 60 m, while the brake light's keeps growing to 80 m and is about twice as large; tail lights of cars and
-trailers ahead are hard to see at night until they brake. For each BF Base file in FILES this writes a whole copy
-(ETS2 replaces whole files) to the same path under src/, with only the sprite scaling value tokens of the units that
-draw a sprite changed by the levers below. Everything else - sprite model, light source (`.sui` includes, `range`),
-direction, units without a sprite - stays BF's byte for byte, line endings included. A file equal to its source is
-not written. Re-run after every Better Flares update.
+Better Flares Base draws the vehicle tail-light sprite (`light_type: parking`, red) on the lamp locator itself, while
+every brake unit pushes its sprite 0.2 m out (`visual_offset: 0.2`). Many vehicle models place the lamp locator just
+behind their own lamp lens (AI pack 1.7.3: 45% of tail locators within 0.1 m), so the engine hides the tail sprite
+and cars and trailers ahead show no tail glare at night until they brake. For each BF Base file in FILES this writes
+a whole copy (ETS2 replaces whole files) to the same path under src/, where every unit that draws a sprite gains a
+`visual_offset` line and, when a size lever is set, new sprite scaling value tokens. Everything else - sprite model,
+light source (`.sui` includes, `range`), direction, units without a sprite - stays BF's byte for byte, line endings
+included. A file equal to its source is not written. Re-run after every Better Flares update.
 
     python tools/generate_taillights.py                 # regenerate src/unit/hookup/vehicle/flare
     python tools/generate_taillights.py --check         # fail if src/ is stale (no writes)
@@ -42,13 +43,15 @@ TAIL_SPRITES = {"/model/flare/bf_r1.pmd", "/model/flare/bf_r2.pmd"}   # BF's red
 # default_scale_mult   x BF's default_scale (the size up close)          1.0 = BF's
 # scale_factor         growth factor reached at scaling_end_distance     None = BF's
 # scaling_end_distance distance [m] where growth stops                   None = BF's
-LEVERS = dict(default_scale_mult=1.0, scale_factor=8.0, scaling_end_distance=100.0)
-NEUTRAL = dict(default_scale_mult=1.0, scale_factor=None, scaling_end_distance=None)
+# visual_offset        sprite pushed out of the lamp along its direction [m]; BF's brake uses 0.2   None = none (BF's)
+LEVERS = dict(default_scale_mult=1.0, scale_factor=None, scaling_end_distance=None, visual_offset=0.2)
+NEUTRAL = dict(default_scale_mult=1.0, scale_factor=None, scaling_end_distance=None, visual_offset=None)
 # ---------------------------------------------------------------------------------------------------------
 
 SCALING_KEYS = ("default_scale", "scale_factor", "scaling_start_distance", "scaling_end_distance")
 UNIT_RE = re.compile(r"flare_vehicle\s*:\s*(\S+)\s*\{([^{}]*)\}")
 BRAKE_REF = (1.2, 4.0, 0.0, 80.0)            # BF Base 4.9.1 brake (`brakel`, `bf_br2`), for the report only
+END_LINE_RE = re.compile(r"(?m)^([ \t]*)scaling_end_distance[ \t]*:[^\r\n]*(\r?\n)")
 
 
 class GenError(RuntimeError):
@@ -74,14 +77,14 @@ def fmt(value: float, like: str) -> str:
     return text
 
 
-def size_at(scaling: tuple[float, float, float, float], d: float) -> float:
-    scale, factor, start, end = scaling
+def size_at(scaling: tuple, d: float) -> float:
+    scale, factor, start, end = scaling[:4]
     t = min(max((d - start) / (end - start), 0.0), 1.0) if end > start else 1.0
     return scale * (1 + (factor - 1) * t)
 
 
 def restyle(name: str, block: str, levers: dict) -> tuple[str, tuple, tuple]:
-    """Return (new block, BF scaling, new scaling) for one unit that draws a sprite."""
+    """Return (new block, BF scaling + offset, new scaling + offset) for one unit that draws a sprite."""
     if attr(block, "light_type") != "parking":
         raise GenError(f"{name}: light_type {attr(block, 'light_type')!r}, expected parking (tail light)")
     model = attr(block, "model")
@@ -93,7 +96,10 @@ def restyle(name: str, block: str, levers: dict) -> tuple[str, tuple, tuple]:
         if len(hits) != 1:
             raise GenError(f"{name}: {key} found {len(hits)} times, expected once (BF changed its design?)")
         tokens[key] = hits[0][1]
-    old = tuple(float(tokens[k]) for k in SCALING_KEYS)
+    if attr(block, "visual_offset") is not None:
+        raise GenError(f"{name}: BF now sets visual_offset {attr(block, 'visual_offset')!r} on a tail unit - "
+                       "re-check whether this add-on is still needed (ADR-0001)")
+    old = tuple(float(tokens[k]) for k in SCALING_KEYS) + (None,)
     new = {
         "default_scale": old[0] * levers["default_scale_mult"],
         "scale_factor": old[1] if levers["scale_factor"] is None else levers["scale_factor"],
@@ -108,7 +114,16 @@ def restyle(name: str, block: str, levers: dict) -> tuple[str, tuple, tuple]:
             continue                                     # untouched token stays byte-identical
         text = fmt(new[key], tokens[key])
         out = value_re(key).sub(lambda m, t=text: m.group(1) + t, out, count=1)
-    return out, old, tuple(new[k] for k in SCALING_KEYS)
+    offset = levers["visual_offset"]
+    if offset is not None:
+        if offset <= 0:
+            raise GenError(f"{name}: visual_offset must be > 0 (None = none)")
+        ends = END_LINE_RE.findall(out)
+        if len(ends) != 1:
+            raise GenError(f"{name}: no single scaling_end_distance line to put visual_offset after")
+        line = f"{ends[0][0]}visual_offset: {fmt(offset, '0.0')}{ends[0][1]}"   # BF's brake style: "\tvisual_offset: 0.2"
+        out = END_LINE_RE.sub(lambda m: m.group(0) + line, out, count=1)
+    return out, old, tuple(new[k] for k in SCALING_KEYS) + (offset,)
 
 
 def generate(levers: dict) -> tuple[dict[str, bytes], list[tuple]]:
@@ -147,16 +162,18 @@ def generate(levers: dict) -> tuple[dict[str, bytes], list[tuple]]:
 
 def print_report(report: list[tuple]) -> None:
     dists = (30, 60, 100, 200)
-    print(f"{'unit':28s} {'scale':>6s} {'factor':>6s} {'end':>5s}   size at " + " / ".join(f"{d} m" for d in dists))
+    print(f"{'unit':28s} {'scale':>6s} {'factor':>6s} {'end':>5s} {'offset':>6s}   size at "
+          + " / ".join(f"{d} m" for d in dists))
     for fname, name, old, new in report:
         if old is None:
             print(f"{name:28s} (no sprite, copied as BF has it)")
             continue
         for label, s in (("BF", old), ("new", new)):
             sizes = " / ".join(f"{size_at(s, d):4.2f}" for d in dists)
-            print(f"{(name if label == 'BF' else ''):28s} {s[0]:6.3g} {s[1]:6.3g} {s[3]:5.0f}   {sizes}  {label}")
+            off = "-" if s[4] is None else f"{s[4]:.3g}"
+            print(f"{(name if label == 'BF' else ''):28s} {s[0]:6.3g} {s[1]:6.3g} {s[3]:5.0f} {off:>6s}   {sizes}  {label}")
     sizes = " / ".join(f"{size_at(BRAKE_REF, d):4.2f}" for d in dists)
-    print(f"{'(brake, BF, reference)':28s} {BRAKE_REF[0]:6.3g} {BRAKE_REF[1]:6.3g} {BRAKE_REF[3]:5.0f}   {sizes}")
+    print(f"{'(brake, BF, reference)':28s} {BRAKE_REF[0]:6.3g} {BRAKE_REF[1]:6.3g} {BRAKE_REF[3]:5.0f} {'0.2':>6s}   {sizes}")
 
 
 def main() -> int:

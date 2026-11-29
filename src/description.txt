@@ -4,12 +4,12 @@
 visible at night, not only when they brake, while keeping the Better Flares look.
 --------------------
 [orange]What changes
-[normal]- Better Flares draws the red tail-light glare small and stops growing it at 60 m, while the brake
-  light keeps growing to 80 m and ends up about twice as large. At motorway distances a car or trailer
-  ahead shows nothing until it brakes.
-- This mod keeps Better Flares' tail-light glare as it is up to about 60 m and lets it keep growing to
-  100 m, so the tail lights stay readable far ahead. Braking still stands out: the brake glare stays
-  larger and brighter.
+[normal]- Better Flares draws the brake-light glare a little in front of the lamp, but the tail-light glare
+  right at the lamp. On many vehicle models that point sits just behind the lamp's own lens, so the
+  game hides the tail glare: a car or trailer ahead shows its tail lights only when it brakes.
+- This mod draws the tail-light glare in front of the lamp the same way Better Flares does for brake
+  lights (0.2 m). Size, colour and brightness stay Better Flares'. Braking still stands out: the brake
+  glare is larger and brighter.
 - Applies to every vehicle with standard tail lights: AI cars, trucks, buses and trailers (also from
   traffic and trailer packs), and any truck or trailer using the standard tail lights.
 
@@ -29,5 +29,5 @@ What does NOT change:
 Only for Euro Truck Simulator 2 1.62 with Better Flares v4.9.1. Better Flares Base is required.
 --------------------
 [orange]Changelog
-[normal]1.0.0 - First release. Tail-light glare keeps growing to 100 m (Better Flares: 60 m), about
-1.6 times Better Flares' size from 100 m on.
+[normal]1.0.0 - First release. Tail-light glare drawn in front of the lamp lens, as Better Flares does
+for brake lights, so it is no longer hidden on many vehicle models.

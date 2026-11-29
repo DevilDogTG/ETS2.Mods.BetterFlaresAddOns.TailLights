@@ -3,7 +3,7 @@
 An ETS2 add-on for **Better Flares v4.9 - Base** (by Avelium). Tail lights of the cars, trucks and trailers ahead
 stay readable at night, not only when they brake, while keeping the Better Flares look.
 
-**Status: `1.0.0-dev.1`** (first test build). ETS2 1.62 only, Better Flares Base 4.9.1. An ATS twin repo may come
+**Status: `1.0.0-dev.2`** (second test build). ETS2 1.62 only, Better Flares Base 4.9.1. An ATS twin repo may come
 later.
 
 ## Load order
@@ -15,20 +15,20 @@ Top = highest priority in Mod Manager:
 5. Better Flares - Base v4.9.1
 
 ## What it changes
-Better Flares Base restyles every vehicle tail light (`light_type: parking`, red) with a small glare sprite that
-stops growing at 60 m, while the brake light's keeps growing to 80 m:
+Better Flares Base restyles every vehicle tail light (`light_type: parking`, red) with its own glare sprite:
 
 | Better Flares Base 4.9.1 | sprite | default_scale | scale_factor | growth ends | light (cd / range / gone by) |
 |---|---|---|---|---|---|
 | tail `rearl`, `rearllow`, `rearl_nolgh`, `bf_r2*` | `bf_r1` / `bf_r2` | 0.55 | 5 | 60 m | 6 / 4 m / 40 m |
 | brake `brakel`, `bf_br2*` | `bf_br1` / `bf_br2` | 1.2 | 4 | 80 m | 65 / 12 m / 120 m |
 
-Both sprites use the same atlas and material, so past 80 m the tail glare is about 57% of the brake glare's width,
-and its light is gone by 40 m: at motorway distances a car or trailer ahead shows nothing until it brakes.
+The brake units also carry `visual_offset: 0.2`: their sprite is drawn 0.2 m out from the lamp. The tail units carry
+none, so the tail sprite sits on the lamp locator, and many models put that locator just behind their own lamp lens
+(AI Traffic 1.7.3: 45% of tail locators within 0.1 m), where the game hides it. At night the cars and trailers ahead
+show the lit tail lens but no tail glare until they brake. Growing the sprite (test build 1) changed nothing.
 
-This mod keeps the tail glare's size up close and lets it keep growing to 100 m (`scale_factor` 8): about Better
-Flares' size up to 60 m, 1.6 times it from 100 m on, still below the brake glare. The light the lamp casts is
-unchanged. It reaches every model that uses these units: AI cars, trucks, buses and trailers (AI Traffic and
+This mod gives the tail units the brake units' `visual_offset: 0.2`. Size, colour, brightness and the light the lamp
+casts stay Better Flares'. It reaches every model that uses these units: AI cars, trucks, buses and trailers (AI Traffic and
 Trailers & Cargo packs included) and any other vehicle with standard tail lights.
 
 Not here: brake lights, blinkers, red markers (`redl`), lamp-lens glow, headlights (MoreVisibility), environment
@@ -39,15 +39,17 @@ The `src/unit/` files are **generated, not hand-edited**, from the extracted Bet
 Flares update is a regenerate. Design: [ADR-0001](docs/adr/ADR-0001-generated-tail-light-units.md).
 
 `tools/generate_taillights.py` copies Better Flares Base's `vehicle_rearl.sii`, `vehicle_rearl_low.sii`,
-`vehicle_rearl_nolgh.sii` and `bf2_rearl.sii` and changes only the sprite scaling values of the units that draw a
-sprite. It fails when Better Flares changes its design (a tail unit that is not `parking`, a sprite that is not
-`bf_r1` / `bf_r2`, a scaling key missing or repeated).
+`vehicle_rearl_nolgh.sii` and `bf2_rearl.sii`, adds `visual_offset` to the units that draw a sprite and, when a size
+lever is set, changes their sprite scaling values. It fails when Better Flares changes its design (a tail unit that
+is not `parking`, a sprite that is not `bf_r1` / `bf_r2`, a scaling key missing or repeated, a `visual_offset` of its
+own).
 
 | Lever (`LEVERS`) | Effect |
 |---|---|
 | `default_scale_mult` | x Better Flares' `default_scale` (size up close) |
 | `scale_factor` | growth factor reached at `scaling_end_distance` (`None` = Better Flares') |
 | `scaling_end_distance` | distance where growth stops (`None` = Better Flares') |
+| `visual_offset` | sprite drawn this far out from the lamp, in metres (0.2 = Better Flares' brake; `None` = none) |
 
 Test rounds and their values: [`docs/tuning.md`](docs/tuning.md).
 
