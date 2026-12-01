@@ -12,6 +12,8 @@ generator reports (Better Flares' brake light for reference: 2.55 / 3.90 / 4.80 
 
 `rearllow` uses the same values; `bf_r2low` starts at 0.5 (BF / T2: 1.50 / 2.50 / 2.50 / 2.50).
 
+Released: **1.0.0** ships the T2 values (dev.2, passed 2026-11-30).
+
 ## T1 (1.0.0-dev.1): result
 Bigger at a distance, same up close. The night screenshots (2026-11-29) showed the tail lamps' lit lenses on cars
 10-30 m ahead but no glare sprite around them, at any distance; only brake glares. A sprite that is not drawn does
