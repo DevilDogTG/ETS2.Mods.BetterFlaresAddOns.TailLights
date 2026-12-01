@@ -3,8 +3,8 @@
 An ETS2 add-on for **Better Flares v4.9 - Base** (by Avelium). Tail lights of the cars, trucks and trailers ahead
 stay readable at night, not only when they brake, while keeping the Better Flares look.
 
-**Status: `1.0.0-dev.2`** (second test build). ETS2 1.62 only, Better Flares Base 4.9.1. An ATS twin repo may come
-later.
+**Status: `1.0.0-dev.2`** (second test build; passed the night test, 2026-11-30). ETS2 1.62 only, Better Flares Base
+4.9.1. An ATS twin repo may come later.
 
 ## Load order
 Top = highest priority in Mod Manager:

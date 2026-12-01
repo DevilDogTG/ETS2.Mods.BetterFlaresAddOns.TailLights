@@ -8,7 +8,7 @@ generator reports (Better Flares' brake light for reference: 2.55 / 3.90 / 4.80 
 |---|---|---|---|---|---|---|---|
 | BF | Better Flares Base 4.9.1 | 1.0 | 5 | 60 | none | 1.65 / 2.75 / 2.75 / 2.75 | tail lights of cars and trailers ahead can't be seen, only when braking (2026-11-29) |
 | T1 | 1.0.0-dev.1 | 1.0 | 8 | 100 | none | 1.71 / 2.86 / 4.40 / 4.40 | no change (2026-11-29): close behind, cars show the lit tail lens but no tail glare at all; only brake glares show. Not a size problem |
-| T2 | 1.0.0-dev.2 | 1.0 | 5 (BF) | 60 (BF) | 0.2 | 1.65 / 2.75 / 2.75 / 2.75 | pending |
+| T2 | 1.0.0-dev.2 | 1.0 | 5 (BF) | 60 (BF) | 0.2 | 1.65 / 2.75 / 2.75 / 2.75 | **pass** (2026-11-30): tail lights of cars ahead visible without braking; brake still stands out clearly on the lamp and the road; game.log clean |
 
 `rearllow` uses the same values; `bf_r2low` starts at 0.5 (BF / T2: 1.50 / 2.50 / 2.50 / 2.50).
 
@@ -25,7 +25,14 @@ the tail locators (1,360 of 3,009, on 621 models); brake locators are placed the
 offset clears the lens. The two sprites are equally bright (same material and atlas; vertex colours: tail halo 38 /
 core 127,33,12, brake 25-31 / 127,64,64), so the brake glare showing and the tail glare not points at the offset.
 
-## T2 (1.0.0-dev.2)
+## T2 (1.0.0-dev.2): result
+Pass (maintainer's night drive, 2026-11-30): the tail lights of cars ahead are visible without braking, and braking
+still stands out clearly, on the lamp and as the red light on the road. `game.log` of that drive: dev.2 mounted above
+Better Flares Base, no error or warning about flares or the tail-light units (the log's errors are unrelated: missing
+truck accessory and tyre files, licence plates, job generation). Not reported separately: items 2 (distance) and 4
+(own truck in the mirrors). Size levers stay at Better Flares' values; T2 is the 1.0.0 setting.
+
+## T2 (1.0.0-dev.2): test
 `visual_offset: 0.2` (Better Flares' brake value) on every tail unit that draws a sprite; size back to Better Flares'
 (one change at a time).
 
